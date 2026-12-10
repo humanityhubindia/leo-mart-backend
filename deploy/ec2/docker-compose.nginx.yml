@@ -1,0 +1,12 @@
+# Use this when the server ALREADY runs nginx (or another proxy) on ports 80/443, e.g. for api.zhimart.in.
+# It publishes the game API on the host's loopback only, and you start api + backup WITHOUT caddy:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.nginx.yml up -d --build api backup
+#
+# Then add nginx-wedding.conf to the existing api.zhimart.in server block and reload nginx.
+# (A plain `docker compose up -d` would also start caddy, which can't bind 80/443 next to nginx.)
+# nginx reaches the API from the Docker network's gateway (172.30.10.1), which TRUSTED_PROXIES trusts.
+services:
+  api:
+    ports:
+      - "127.0.0.1:18080:8080"

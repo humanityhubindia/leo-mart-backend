@@ -7,8 +7,9 @@ shop (static files in `../dist`); only `/api/*` runs Rust. TypeScript types for 
 All bodies are JSON. Every response has `Cache-Control: no-store`. Errors use an HTTP status plus
 `{"error": "<code>", ...extra}`. Error codes: `bad_request`, `invalid_name`, `invalid_phone`,
 `not_open`, `no_session`, `already_started`, `already_finished`, `game_ended`, `rate_limited`, `unauthorized`,
-`admin_disabled`, `upgrade_required`, `too_many_viewers`, `server_error` (500, anything unexpected,
-e.g. a storage failure; safe to retry). Clients should treat an unknown code as a generic error.
+`admin_disabled`, `upgrade_required`, `too_many_viewers`, `confirm_required` (EC2 server only, see
+"Game controls"), `server_error` (500, anything unexpected, e.g. a storage failure; safe to retry).
+Clients should treat an unknown code as a generic error.
 
 ## Configuration (wrangler.jsonc `vars`, secret via `wrangler secret put`)
 
@@ -146,6 +147,22 @@ key is not even checked; one more try every 30 s), and its `X-Admin-Key` is igno
 - `POST /api/wedding/admin/clear-tests` → `{ removed }`.
 - `POST /api/wedding/admin/disqualify` body `{ phone, disqualified }` → `{ ok: true }` or
   `404 no_session`. Works in every phase, also while results are hidden.
+
+### Game controls — EC2 server (backend/server) only; the Cloudflare Worker doesn't implement these
+The Worker answers both endpoints below with `404` (unknown path) and sends no `mode` field anywhere.
+Clients treat a missing `mode` or that 404 as "this server doesn't support game controls".
+- **`mode`** = `"auto"` (follow the schedule: `EVENT_START` / `EVENT_END`), `"open"` (open now, whatever
+  the time) or `"closed"` (closed now; ranks stay hidden until `RESULTS_AT`, as after a normal close).
+  Added to `GET /status`, `GET /leaderboard`, the `/live` board and `GET /admin/players`
+  (`{ mode, entries }`). **`phase` is the truth**: `startsAt`/`endsAt` stay the scheduled times, so with
+  a manual mode they may disagree with `phase`. A mode change that changes `phase` is pushed on `/live`.
+- `POST /api/wedding/admin/mode` (admin key) body `{ "mode": "auto" | "open" | "closed" }` → `200` with
+  the same body as `GET /status`, plus `mode`. Another value → `400 bad_request`.
+- `POST /api/wedding/admin/reset` (admin key) body `{ "confirm": "RESET" }`: the server first saves a
+  backup copy of the database, then deletes **every** player (real and test) with their results. The
+  mode is kept. → `200 { ok: true, players: <real deleted>, tests: <test deleted>, backup:
+  "before-reset-20261211T101500Z.db" }`. Without the exact confirm → `400 { error: "confirm_required" }`.
+- The usual admin errors apply (`401 unauthorized`, `429 rate_limited`, `503 admin_disabled`).
 
 ### Limits
 Request bodies over 8 KB (by `Content-Length`, or counted while reading a body without one) →
