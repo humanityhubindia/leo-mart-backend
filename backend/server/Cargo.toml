@@ -1,0 +1,33 @@
+# Standalone server for the Zhi-Mart wedding word hunt: the same HTTP + WebSocket API as the
+# Cloudflare Worker in ../src (see ../API.md), for one machine (AWS EC2, ap-south-1) with SQLite on
+# the instance disk. All game rules come from the zhi-game crate in ../game.
+#
+# Its own package (not a workspace with the Worker): `cargo build --release --locked` here.
+[package]
+name = "zhi-wedding-server"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+publish = false
+
+[[bin]]
+name = "zhi-wedding-server"
+path = "src/main.rs"
+
+[dependencies]
+zhi-game = { path = "../game" }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "time", "sync"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "ws", "query"] }
+# bundled: SQLite is compiled in (needs a C compiler at build time, nothing at run time).
+rusqlite = { version = "0.43", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter", "ansi", "std"] }
+# OS randomness (session ids, claim codes, puzzle seeds), like crypto.getRandomValues in the Worker.
+getrandom = "0.3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

@@ -1,0 +1,24 @@
+# Docker build context for the wedding game API image (deploy/ec2/Dockerfile; the context is the repo
+# root). ALLOWLIST: everything is left out, then only what the Rust build needs is let back in.
+# If backend/server gains another build input (say migrations/ or a .sql file), add it here.
+*
+
+# zhi-game: the game logic crate (a path dependency of the server).
+!backend/game/Cargo.toml
+!backend/game/src/**
+
+# The word list zhi-game embeds with include_str!("../../data/zhi-words.json").
+!backend/data/**
+
+# zhi-wedding-server. build.rs is listed in case the crate gets one; a missing file is fine.
+!backend/server/Cargo.toml
+!backend/server/Cargo.lock
+!backend/server/build.rs
+!backend/server/src/**
+
+# Never, even inside the folders above: compiler output, JS deps, builds, local secrets.
+**/target
+**/node_modules
+**/dist
+**/.env
+**/.env.*

@@ -1,0 +1,3 @@
+target/
+deploy/ec2/.env
+deploy/ec2/backups/

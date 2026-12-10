@@ -1,0 +1,1160 @@
+{
+ "about": "Tamil words that contain the letter ழி (zhi), for the Zhi-Mart wedding word hunt. letters = one grid box each.",
+ "count": 100,
+ "words": [
+  {
+   "word": "வழி",
+   "letters": [
+    "வ",
+    "ழி"
+   ],
+   "roman": "vazhi",
+   "meaning": "way"
+  },
+  {
+   "word": "நல்வழி",
+   "letters": [
+    "ந",
+    "ல்",
+    "வ",
+    "ழி"
+   ],
+   "roman": "nalvazhi",
+   "meaning": "the right path"
+  },
+  {
+   "word": "நேர்வழி",
+   "letters": [
+    "நே",
+    "ர்",
+    "வ",
+    "ழி"
+   ],
+   "roman": "nervazhi",
+   "meaning": "straight path"
+  },
+  {
+   "word": "வழிகாட்டி",
+   "letters": [
+    "வ",
+    "ழி",
+    "கா",
+    "ட்",
+    "டி"
+   ],
+   "roman": "vazhikaatti",
+   "meaning": "guide"
+  },
+  {
+   "word": "வழிபாடு",
+   "letters": [
+    "வ",
+    "ழி",
+    "பா",
+    "டு"
+   ],
+   "roman": "vazhipaadu",
+   "meaning": "worship"
+  },
+  {
+   "word": "வழித்துணை",
+   "letters": [
+    "வ",
+    "ழி",
+    "த்",
+    "து",
+    "ணை"
+   ],
+   "roman": "vazhiththunai",
+   "meaning": "companion on the way"
+  },
+  {
+   "word": "வழித்தோன்றல்",
+   "letters": [
+    "வ",
+    "ழி",
+    "த்",
+    "தோ",
+    "ன்",
+    "ற",
+    "ல்"
+   ],
+   "roman": "vazhiththondral",
+   "meaning": "descendant"
+  },
+  {
+   "word": "வழிமுறை",
+   "letters": [
+    "வ",
+    "ழி",
+    "மு",
+    "றை"
+   ],
+   "roman": "vazhimurai",
+   "meaning": "method"
+  },
+  {
+   "word": "வழிவகை",
+   "letters": [
+    "வ",
+    "ழி",
+    "வ",
+    "கை"
+   ],
+   "roman": "vazhivagai",
+   "meaning": "means"
+  },
+  {
+   "word": "வழிநடத்து",
+   "letters": [
+    "வ",
+    "ழி",
+    "ந",
+    "ட",
+    "த்",
+    "து"
+   ],
+   "roman": "vazhinadaththu",
+   "meaning": "lead the way"
+  },
+  {
+   "word": "வழியனுப்பு",
+   "letters": [
+    "வ",
+    "ழி",
+    "ய",
+    "னு",
+    "ப்",
+    "பு"
+   ],
+   "roman": "vazhiyanuppu",
+   "meaning": "send-off"
+  },
+  {
+   "word": "வழிவிடு",
+   "letters": [
+    "வ",
+    "ழி",
+    "வி",
+    "டு"
+   ],
+   "roman": "vazhividu",
+   "meaning": "make way"
+  },
+  {
+   "word": "குறுக்குவழி",
+   "letters": [
+    "கு",
+    "று",
+    "க்",
+    "கு",
+    "வ",
+    "ழி"
+   ],
+   "roman": "kurukkuvazhi",
+   "meaning": "shortcut"
+  },
+  {
+   "word": "பெருவழி",
+   "letters": [
+    "பெ",
+    "ரு",
+    "வ",
+    "ழி"
+   ],
+   "roman": "peruvazhi",
+   "meaning": "highway"
+  },
+  {
+   "word": "வான்வழி",
+   "letters": [
+    "வா",
+    "ன்",
+    "வ",
+    "ழி"
+   ],
+   "roman": "vaanvazhi",
+   "meaning": "by air"
+  },
+  {
+   "word": "கடல்வழி",
+   "letters": [
+    "க",
+    "ட",
+    "ல்",
+    "வ",
+    "ழி"
+   ],
+   "roman": "kadalvazhi",
+   "meaning": "by sea"
+  },
+  {
+   "word": "ஒருவழி",
+   "letters": [
+    "ஒ",
+    "ரு",
+    "வ",
+    "ழி"
+   ],
+   "roman": "oruvazhi",
+   "meaning": "one way"
+  },
+  {
+   "word": "வழித்தடம்",
+   "letters": [
+    "வ",
+    "ழி",
+    "த்",
+    "த",
+    "ட",
+    "ம்"
+   ],
+   "roman": "vazhiththadam",
+   "meaning": "route"
+  },
+  {
+   "word": "வழிப்போக்கர்",
+   "letters": [
+    "வ",
+    "ழி",
+    "ப்",
+    "போ",
+    "க்",
+    "க",
+    "ர்"
+   ],
+   "roman": "vazhippokkar",
+   "meaning": "traveller"
+  },
+  {
+   "word": "வழிமொழி",
+   "letters": [
+    "வ",
+    "ழி",
+    "மொ",
+    "ழி"
+   ],
+   "roman": "vazhimozhi",
+   "meaning": "endorse"
+  },
+  {
+   "word": "வழிவழி",
+   "letters": [
+    "வ",
+    "ழி",
+    "வ",
+    "ழி"
+   ],
+   "roman": "vazhivazhi",
+   "meaning": "generation after generation"
+  },
+  {
+   "word": "மாற்றுவழி",
+   "letters": [
+    "மா",
+    "ற்",
+    "று",
+    "வ",
+    "ழி"
+   ],
+   "roman": "maatruvazhi",
+   "meaning": "alternate route"
+  },
+  {
+   "word": "தரைவழி",
+   "letters": [
+    "த",
+    "ரை",
+    "வ",
+    "ழி"
+   ],
+   "roman": "tharaivazhi",
+   "meaning": "by land"
+  },
+  {
+   "word": "வழிநடை",
+   "letters": [
+    "வ",
+    "ழி",
+    "ந",
+    "டை"
+   ],
+   "roman": "vazhinadai",
+   "meaning": "journey on foot"
+  },
+  {
+   "word": "மொழி",
+   "letters": [
+    "மொ",
+    "ழி"
+   ],
+   "roman": "mozhi",
+   "meaning": "language"
+  },
+  {
+   "word": "தாய்மொழி",
+   "letters": [
+    "தா",
+    "ய்",
+    "மொ",
+    "ழி"
+   ],
+   "roman": "thaaimozhi",
+   "meaning": "mother tongue"
+  },
+  {
+   "word": "பழமொழி",
+   "letters": [
+    "ப",
+    "ழ",
+    "மொ",
+    "ழி"
+   ],
+   "roman": "pazhamozhi",
+   "meaning": "proverb"
+  },
+  {
+   "word": "பொன்மொழி",
+   "letters": [
+    "பொ",
+    "ன்",
+    "மொ",
+    "ழி"
+   ],
+   "roman": "ponmozhi",
+   "meaning": "golden words"
+  },
+  {
+   "word": "செம்மொழி",
+   "letters": [
+    "செ",
+    "ம்",
+    "மொ",
+    "ழி"
+   ],
+   "roman": "semmozhi",
+   "meaning": "classical language"
+  },
+  {
+   "word": "உறுதிமொழி",
+   "letters": [
+    "உ",
+    "று",
+    "தி",
+    "மொ",
+    "ழி"
+   ],
+   "roman": "uruthimozhi",
+   "meaning": "pledge, vow"
+  },
+  {
+   "word": "வாய்மொழி",
+   "letters": [
+    "வா",
+    "ய்",
+    "மொ",
+    "ழி"
+   ],
+   "roman": "vaaimozhi",
+   "meaning": "spoken word"
+  },
+  {
+   "word": "முதுமொழி",
+   "letters": [
+    "மு",
+    "து",
+    "மொ",
+    "ழி"
+   ],
+   "roman": "muthumozhi",
+   "meaning": "old saying"
+  },
+  {
+   "word": "இருமொழி",
+   "letters": [
+    "இ",
+    "ரு",
+    "மொ",
+    "ழி"
+   ],
+   "roman": "irumozhi",
+   "meaning": "bilingual"
+  },
+  {
+   "word": "பன்மொழி",
+   "letters": [
+    "ப",
+    "ன்",
+    "மொ",
+    "ழி"
+   ],
+   "roman": "panmozhi",
+   "meaning": "many languages"
+  },
+  {
+   "word": "அயல்மொழி",
+   "letters": [
+    "அ",
+    "ய",
+    "ல்",
+    "மொ",
+    "ழி"
+   ],
+   "roman": "ayalmozhi",
+   "meaning": "foreign language"
+  },
+  {
+   "word": "மொழிபெயர்ப்பு",
+   "letters": [
+    "மொ",
+    "ழி",
+    "பெ",
+    "ய",
+    "ர்",
+    "ப்",
+    "பு"
+   ],
+   "roman": "mozhipeyarppu",
+   "meaning": "translation"
+  },
+  {
+   "word": "மொழியியல்",
+   "letters": [
+    "மொ",
+    "ழி",
+    "யி",
+    "ய",
+    "ல்"
+   ],
+   "roman": "mozhiyiyal",
+   "meaning": "linguistics"
+  },
+  {
+   "word": "மொழிநடை",
+   "letters": [
+    "மொ",
+    "ழி",
+    "ந",
+    "டை"
+   ],
+   "roman": "mozhinadai",
+   "meaning": "writing style"
+  },
+  {
+   "word": "இன்மொழி",
+   "letters": [
+    "இ",
+    "ன்",
+    "மொ",
+    "ழி"
+   ],
+   "roman": "inmozhi",
+   "meaning": "sweet words"
+  },
+  {
+   "word": "தேன்மொழி",
+   "letters": [
+    "தே",
+    "ன்",
+    "மொ",
+    "ழி"
+   ],
+   "roman": "thenmozhi",
+   "meaning": "honey-sweet words"
+  },
+  {
+   "word": "கனிமொழி",
+   "letters": [
+    "க",
+    "னி",
+    "மொ",
+    "ழி"
+   ],
+   "roman": "kanimozhi",
+   "meaning": "sweet words"
+  },
+  {
+   "word": "அருள்மொழி",
+   "letters": [
+    "அ",
+    "ரு",
+    "ள்",
+    "மொ",
+    "ழி"
+   ],
+   "roman": "arulmozhi",
+   "meaning": "gracious words"
+  },
+  {
+   "word": "கிளைமொழி",
+   "letters": [
+    "கி",
+    "ளை",
+    "மொ",
+    "ழி"
+   ],
+   "roman": "kilaimozhi",
+   "meaning": "dialect"
+  },
+  {
+   "word": "மொழிவாரி",
+   "letters": [
+    "மொ",
+    "ழி",
+    "வா",
+    "ரி"
+   ],
+   "roman": "mozhivaari",
+   "meaning": "by language"
+  },
+  {
+   "word": "திருமொழி",
+   "letters": [
+    "தி",
+    "ரு",
+    "மொ",
+    "ழி"
+   ],
+   "roman": "thirumozhi",
+   "meaning": "sacred verses"
+  },
+  {
+   "word": "மழலைமொழி",
+   "letters": [
+    "ம",
+    "ழ",
+    "லை",
+    "மொ",
+    "ழி"
+   ],
+   "roman": "mazhalaimozhi",
+   "meaning": "baby talk"
+  },
+  {
+   "word": "விழி",
+   "letters": [
+    "வி",
+    "ழி"
+   ],
+   "roman": "vizhi",
+   "meaning": "eye"
+  },
+  {
+   "word": "கருவிழி",
+   "letters": [
+    "க",
+    "ரு",
+    "வி",
+    "ழி"
+   ],
+   "roman": "karuvizhi",
+   "meaning": "iris"
+  },
+  {
+   "word": "கயல்விழி",
+   "letters": [
+    "க",
+    "ய",
+    "ல்",
+    "வி",
+    "ழி"
+   ],
+   "roman": "kayalvizhi",
+   "meaning": "fish-shaped eyes"
+  },
+  {
+   "word": "மான்விழி",
+   "letters": [
+    "மா",
+    "ன்",
+    "வி",
+    "ழி"
+   ],
+   "roman": "maanvizhi",
+   "meaning": "doe eyes"
+  },
+  {
+   "word": "மலர்விழி",
+   "letters": [
+    "ம",
+    "ல",
+    "ர்",
+    "வி",
+    "ழி"
+   ],
+   "roman": "malarvizhi",
+   "meaning": "flower-like eyes"
+  },
+  {
+   "word": "விழிப்பு",
+   "letters": [
+    "வி",
+    "ழி",
+    "ப்",
+    "பு"
+   ],
+   "roman": "vizhippu",
+   "meaning": "awakening"
+  },
+  {
+   "word": "விழிப்புணர்வு",
+   "letters": [
+    "வி",
+    "ழி",
+    "ப்",
+    "பு",
+    "ண",
+    "ர்",
+    "வு"
+   ],
+   "roman": "vizhippunarvu",
+   "meaning": "awareness"
+  },
+  {
+   "word": "விழியோரம்",
+   "letters": [
+    "வி",
+    "ழி",
+    "யோ",
+    "ர",
+    "ம்"
+   ],
+   "roman": "vizhiyoram",
+   "meaning": "corner of the eye"
+  },
+  {
+   "word": "விழித்திரை",
+   "letters": [
+    "வி",
+    "ழி",
+    "த்",
+    "தி",
+    "ரை"
+   ],
+   "roman": "vizhiththirai",
+   "meaning": "retina"
+  },
+  {
+   "word": "விழிநீர்",
+   "letters": [
+    "வி",
+    "ழி",
+    "நீ",
+    "ர்"
+   ],
+   "roman": "vizhineer",
+   "meaning": "tears"
+  },
+  {
+   "word": "விழித்தெழு",
+   "letters": [
+    "வி",
+    "ழி",
+    "த்",
+    "தெ",
+    "ழு"
+   ],
+   "roman": "vizhiththezhu",
+   "meaning": "awake and rise"
+  },
+  {
+   "word": "வேல்விழி",
+   "letters": [
+    "வே",
+    "ல்",
+    "வி",
+    "ழி"
+   ],
+   "roman": "velvizhi",
+   "meaning": "spear-sharp eyes"
+  },
+  {
+   "word": "தோழி",
+   "letters": [
+    "தோ",
+    "ழி"
+   ],
+   "roman": "thozhi",
+   "meaning": "friend"
+  },
+  {
+   "word": "உயிர்த்தோழி",
+   "letters": [
+    "உ",
+    "யி",
+    "ர்",
+    "த்",
+    "தோ",
+    "ழி"
+   ],
+   "roman": "uyirththozhi",
+   "meaning": "dearest friend"
+  },
+  {
+   "word": "பள்ளித்தோழி",
+   "letters": [
+    "ப",
+    "ள்",
+    "ளி",
+    "த்",
+    "தோ",
+    "ழி"
+   ],
+   "roman": "palliththozhi",
+   "meaning": "school friend"
+  },
+  {
+   "word": "தொழில்",
+   "letters": [
+    "தொ",
+    "ழி",
+    "ல்"
+   ],
+   "roman": "thozhil",
+   "meaning": "profession"
+  },
+  {
+   "word": "தொழிலாளி",
+   "letters": [
+    "தொ",
+    "ழி",
+    "லா",
+    "ளி"
+   ],
+   "roman": "thozhilaali",
+   "meaning": "worker"
+  },
+  {
+   "word": "தொழிலதிபர்",
+   "letters": [
+    "தொ",
+    "ழி",
+    "ல",
+    "தி",
+    "ப",
+    "ர்"
+   ],
+   "roman": "thozhilathibar",
+   "meaning": "industrialist"
+  },
+  {
+   "word": "தொழில்நுட்பம்",
+   "letters": [
+    "தொ",
+    "ழி",
+    "ல்",
+    "நு",
+    "ட்",
+    "ப",
+    "ம்"
+   ],
+   "roman": "thozhilnutpam",
+   "meaning": "technology"
+  },
+  {
+   "word": "தொழிற்சாலை",
+   "letters": [
+    "தொ",
+    "ழி",
+    "ற்",
+    "சா",
+    "லை"
+   ],
+   "roman": "thozhirchaalai",
+   "meaning": "factory"
+  },
+  {
+   "word": "கைத்தொழில்",
+   "letters": [
+    "கை",
+    "த்",
+    "தொ",
+    "ழி",
+    "ல்"
+   ],
+   "roman": "kaiththozhil",
+   "meaning": "handicraft"
+  },
+  {
+   "word": "சுயதொழில்",
+   "letters": [
+    "சு",
+    "ய",
+    "தொ",
+    "ழி",
+    "ல்"
+   ],
+   "roman": "suyathozhil",
+   "meaning": "self-employment"
+  },
+  {
+   "word": "தொழில்முனைவோர்",
+   "letters": [
+    "தொ",
+    "ழி",
+    "ல்",
+    "மு",
+    "னை",
+    "வோ",
+    "ர்"
+   ],
+   "roman": "thozhilmunaivor",
+   "meaning": "entrepreneur"
+  },
+  {
+   "word": "நெசவுத்தொழில்",
+   "letters": [
+    "நெ",
+    "ச",
+    "வு",
+    "த்",
+    "தொ",
+    "ழி",
+    "ல்"
+   ],
+   "roman": "nesavuththozhil",
+   "meaning": "weaving trade"
+  },
+  {
+   "word": "குடிசைத்தொழில்",
+   "letters": [
+    "கு",
+    "டி",
+    "சை",
+    "த்",
+    "தொ",
+    "ழி",
+    "ல்"
+   ],
+   "roman": "kudisaiththozhil",
+   "meaning": "cottage industry"
+  },
+  {
+   "word": "எழில்",
+   "letters": [
+    "எ",
+    "ழி",
+    "ல்"
+   ],
+   "roman": "ezhil",
+   "meaning": "beauty"
+  },
+  {
+   "word": "எழிலரசி",
+   "letters": [
+    "எ",
+    "ழி",
+    "ல",
+    "ர",
+    "சி"
+   ],
+   "roman": "ezhilarasi",
+   "meaning": "queen of beauty"
+  },
+  {
+   "word": "எழிலன்",
+   "letters": [
+    "எ",
+    "ழி",
+    "ல",
+    "ன்"
+   ],
+   "roman": "ezhilan",
+   "meaning": "handsome one"
+  },
+  {
+   "word": "பொழில்",
+   "letters": [
+    "பொ",
+    "ழி",
+    "ல்"
+   ],
+   "roman": "pozhil",
+   "meaning": "grove"
+  },
+  {
+   "word": "செழிப்பு",
+   "letters": [
+    "செ",
+    "ழி",
+    "ப்",
+    "பு"
+   ],
+   "roman": "sezhippu",
+   "meaning": "prosperity"
+  },
+  {
+   "word": "மழைப்பொழிவு",
+   "letters": [
+    "ம",
+    "ழை",
+    "ப்",
+    "பொ",
+    "ழி",
+    "வு"
+   ],
+   "roman": "mazhaippozhivu",
+   "meaning": "rainfall"
+  },
+  {
+   "word": "கோழி",
+   "letters": [
+    "கோ",
+    "ழி"
+   ],
+   "roman": "kozhi",
+   "meaning": "hen"
+  },
+  {
+   "word": "நாட்டுக்கோழி",
+   "letters": [
+    "நா",
+    "ட்",
+    "டு",
+    "க்",
+    "கோ",
+    "ழி"
+   ],
+   "roman": "naattukkozhi",
+   "meaning": "country chicken"
+  },
+  {
+   "word": "கோழிக்குஞ்சு",
+   "letters": [
+    "கோ",
+    "ழி",
+    "க்",
+    "கு",
+    "ஞ்",
+    "சு"
+   ],
+   "roman": "kozhikkunju",
+   "meaning": "chick"
+  },
+  {
+   "word": "காட்டுக்கோழி",
+   "letters": [
+    "கா",
+    "ட்",
+    "டு",
+    "க்",
+    "கோ",
+    "ழி"
+   ],
+   "roman": "kaattukkozhi",
+   "meaning": "jungle fowl"
+  },
+  {
+   "word": "கோழிமுட்டை",
+   "letters": [
+    "கோ",
+    "ழி",
+    "மு",
+    "ட்",
+    "டை"
+   ],
+   "roman": "kozhimuttai",
+   "meaning": "hen's egg"
+  },
+  {
+   "word": "கோழிக்கறி",
+   "letters": [
+    "கோ",
+    "ழி",
+    "க்",
+    "க",
+    "றி"
+   ],
+   "roman": "kozhikkari",
+   "meaning": "chicken curry"
+  },
+  {
+   "word": "கோழிக்கோடு",
+   "letters": [
+    "கோ",
+    "ழி",
+    "க்",
+    "கோ",
+    "டு"
+   ],
+   "roman": "kozhikkodu",
+   "meaning": "Kozhikode"
+  },
+  {
+   "word": "ஆழி",
+   "letters": [
+    "ஆ",
+    "ழி"
+   ],
+   "roman": "aazhi",
+   "meaning": "ocean"
+  },
+  {
+   "word": "குழிப்பணியாரம்",
+   "letters": [
+    "கு",
+    "ழி",
+    "ப்",
+    "ப",
+    "ணி",
+    "யா",
+    "ர",
+    "ம்"
+   ],
+   "roman": "kuzhippaniyaaram",
+   "meaning": "kuzhi paniyaram"
+  },
+  {
+   "word": "பிள்ளையார்சுழி",
+   "letters": [
+    "பி",
+    "ள்",
+    "ளை",
+    "யா",
+    "ர்",
+    "சு",
+    "ழி"
+   ],
+   "roman": "pillaiyaarsuzhi",
+   "meaning": "auspicious first mark"
+  },
+  {
+   "word": "சுழி",
+   "letters": [
+    "சு",
+    "ழி"
+   ],
+   "roman": "suzhi",
+   "meaning": "curl, whorl"
+  },
+  {
+   "word": "நீர்ச்சுழி",
+   "letters": [
+    "நீ",
+    "ர்",
+    "ச்",
+    "சு",
+    "ழி"
+   ],
+   "roman": "neerchuzhi",
+   "meaning": "whirlpool"
+  },
+  {
+   "word": "நாழிகை",
+   "letters": [
+    "நா",
+    "ழி",
+    "கை"
+   ],
+   "roman": "naazhigai",
+   "meaning": "old unit of time"
+  },
+  {
+   "word": "ஏழிசை",
+   "letters": [
+    "ஏ",
+    "ழி",
+    "சை"
+   ],
+   "roman": "yezhisai",
+   "meaning": "the seven notes"
+  },
+  {
+   "word": "தமிழிசை",
+   "letters": [
+    "த",
+    "மி",
+    "ழி",
+    "சை"
+   ],
+   "roman": "thamizhisai",
+   "meaning": "Tamil music"
+  },
+  {
+   "word": "தமிழினம்",
+   "letters": [
+    "த",
+    "மி",
+    "ழி",
+    "ன",
+    "ம்"
+   ],
+   "roman": "thamizhinam",
+   "meaning": "Tamil people"
+  },
+  {
+   "word": "தமிழியல்",
+   "letters": [
+    "த",
+    "மி",
+    "ழி",
+    "ய",
+    "ல்"
+   ],
+   "roman": "thamizhiyal",
+   "meaning": "Tamil studies"
+  },
+  {
+   "word": "ஊழியர்",
+   "letters": [
+    "ஊ",
+    "ழி",
+    "ய",
+    "ர்"
+   ],
+   "roman": "oozhiyar",
+   "meaning": "employee"
+  },
+  {
+   "word": "ஊழியம்",
+   "letters": [
+    "ஊ",
+    "ழி",
+    "ய",
+    "ம்"
+   ],
+   "roman": "oozhiyam",
+   "meaning": "service"
+  },
+  {
+   "word": "வாழிய",
+   "letters": [
+    "வா",
+    "ழி",
+    "ய"
+   ],
+   "roman": "vaazhiya",
+   "meaning": "long live"
+  },
+  {
+   "word": "தாழி",
+   "letters": [
+    "தா",
+    "ழி"
+   ],
+   "roman": "thaazhi",
+   "meaning": "urn"
+  },
+  {
+   "word": "கழிமுகம்",
+   "letters": [
+    "க",
+    "ழி",
+    "மு",
+    "க",
+    "ம்"
+   ],
+   "roman": "kazhimugam",
+   "meaning": "estuary"
+  },
+  {
+   "word": "நாழி",
+   "letters": [
+    "நா",
+    "ழி"
+   ],
+   "roman": "naazhi",
+   "meaning": "old measure"
+  }
+ ]
+}

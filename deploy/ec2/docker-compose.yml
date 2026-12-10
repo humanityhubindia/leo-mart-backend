@@ -1,0 +1,137 @@
+# Wedding game API on one EC2 host. Run from this folder (deploy/ec2):
+#   cp .env.example .env   # then edit it
+#   docker compose up -d --build
+# api:    zhi-wedding-server (Rust + SQLite in the "wedding-data" volume). Not published on the host.
+# caddy:  the only public entry: 80/443, Let's Encrypt TLS, proxies HTTP and WebSockets to api:8080.
+# backup: copies the database into ./backups every BACKUP_EVERY_SECONDS (default 600), keeps the newest 300.
+# NEVER run `docker compose down -v` or `docker volume rm/prune`: the game's database is in a volume.
+name: zhi-wedding
+
+# The api trusts X-Forwarded-For only from this subnet (Caddy's address). Change both together, in this
+# one place, if the VPC ever uses 172.30.0.0/16.
+x-subnet: &subnet 172.30.10.0/24
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: deploy/ec2/Dockerfile
+    image: zhi-wedding-api:local
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 15s
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    # ADMIN_KEY, ALLOWED_ORIGINS, EVENT_START, EVENT_END, RESULTS_AT, COUPLE, RUST_LOG.
+    env_file: .env
+    environment:
+      # Repeated from .env only so that `docker compose` stops early with a clear message if one is empty.
+      ADMIN_KEY: ${ADMIN_KEY:?Set ADMIN_KEY in deploy/ec2/.env (openssl rand -hex 24)}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?Set ALLOWED_ORIGINS in deploy/ec2/.env (the shop's exact origins)}
+      TRUST_PROXY: "1"
+      TRUSTED_PROXIES: *subnet
+    volumes:
+      - wedding-data:/data
+    expose:
+      - "8080"
+    networks:
+      - wedding
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/wedding/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
+    logging: *logging
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    stop_grace_period: 15s
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?Set API_DOMAIN in deploy/ec2/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - wedding
+    logging: *logging
+
+  backup:
+    # The api image (it has sqlite3). Compose builds it for "api"; never try to pull it.
+    image: zhi-wedding-api:local
+    pull_policy: never
+    user: "0"
+    init: true
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    # The image's health check is for the server; this container doesn't run one.
+    healthcheck:
+      disable: true
+    network_mode: none
+    environment:
+      BACKUP_EVERY_SECONDS: ${BACKUP_EVERY_SECONDS:-600}
+    volumes:
+      - wedding-data:/data
+      - ./backups:/backups
+    entrypoint: ["/bin/sh", "-c"]
+    # "$$" is a literal "$" for the shell (compose would expand a single one). Root only sets up
+    # ./backups; sqlite3 itself runs as the server's user, so it never leaves root-owned files in /data.
+    # Old files pruned here are local copies in ./backups only.
+    command:
+      - |
+        set -eu
+        every="$${BACKUP_EVERY_SECONDS:-600}"
+        keep=300
+        umask 027
+        mkdir -p /backups
+        chown 10001:10001 /backups
+        echo "backup: every $${every}s into deploy/ec2/backups, keeping the newest $${keep}"
+        while :; do
+          out="/backups/wedding-$$(date -u +%Y%m%dT%H%M%SZ).db"
+          if [ ! -f /data/wedding.db ]; then
+            echo "backup: no /data/wedding.db yet" >&2
+          elif setpriv --reuid=10001 --regid=10001 --clear-groups -- \
+              sqlite3 -cmd ".timeout 10000" /data/wedding.db ".backup '$$out'"; then
+            echo "backup: wrote $$out ($$(du -h "$$out" | cut -f1))"
+          else
+            echo "backup: FAILED, retrying in $${every}s" >&2
+            rm -f -- "$$out"
+          fi
+          ls -1t /backups/wedding-*.db 2>/dev/null | tail -n +$$((keep + 1)) | xargs -r rm -f --
+          sleep "$$every"
+        done
+    logging: *logging
+
+networks:
+  wedding:
+    ipam:
+      config:
+        - subnet: *subnet
+
+volumes:
+  wedding-data:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,44 @@
+# Caddy in front of the wedding game API (docker-compose.yml mounts this file read-only).
+# API_DOMAIN comes from deploy/ec2/.env. Caddy gets and renews the Let's Encrypt certificate by itself;
+# the domain's DNS A record must already point at this instance, and ports 80 and 443 must be open.
+#
+# No domain? Use the Elastic IP through sslip.io: for 13.233.10.20 set, in .env,
+#   API_DOMAIN=13-233-10-20.sslip.io
+# sslip.io answers that name with the IP inside it, and Let's Encrypt accepts it like any other name.
+# The shop's build then uses VITE_API_BASE=https://13-233-10-20.sslip.io
+#
+# WebSockets (/api/wedding/live) need nothing special: reverse_proxy passes the upgrade straight through
+# and streams both ways. Don't add encode, buffering or caching here.
+
+{$API_DOMAIN} {
+	# The API's request bodies are small JSON (name + phone, one found word): refuse anything big.
+	request_body /api/* {
+		max_size 16KB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+		-Server
+	}
+
+	# Caddy sets X-Forwarded-For to the real client address (it replaces whatever the client sent),
+	# and the api trusts that header only from the compose network.
+	reverse_proxy api:8080
+
+	# JSON access log to stdout: `docker compose logs caddy` (rotated by Docker: 10 MB x 5 files).
+	# The organiser key is dropped from the logged request headers.
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>headers>X-Admin-Key delete
+				request>headers>Cookie delete
+			}
+		}
+	}
+}
