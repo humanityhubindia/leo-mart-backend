@@ -8,7 +8,8 @@ All bodies are JSON. Every response has `Cache-Control: no-store`. Errors use an
 `{"error": "<code>", ...extra}`. Error codes: `bad_request`, `invalid_name`, `invalid_phone`,
 `not_open`, `no_session`, `already_started`, `already_finished`, `game_ended`, `rate_limited`, `unauthorized`,
 `admin_disabled`, `upgrade_required`, `too_many_viewers`, `confirm_required` (EC2 server only, see
-"Game controls"), `server_error` (500, anything unexpected, e.g. a storage failure; safe to retry).
+"Game controls"), `invalid_order` and `not_found` (EC2 server only, see "Orders"), `server_error` (500,
+anything unexpected, e.g. a storage failure; safe to retry).
 Clients should treat an unknown code as a generic error.
 
 ## Configuration (wrangler.jsonc `vars`, secret via `wrangler secret put`)
@@ -162,11 +163,92 @@ Clients treat a missing `mode` or that 404 as "this server doesn't support game 
   backup copy of the database, then deletes **every** player (real and test) with their results. The
   mode is kept. → `200 { ok: true, players: <real deleted>, tests: <test deleted>, backup:
   "before-reset-20261211T101500Z.db" }`. Without the exact confirm → `400 { error: "confirm_required" }`.
+  Shop orders are **not** touched (see "Orders"); the backup copy has them too.
 - The usual admin errors apply (`401 unauthorized`, `429 rate_limited`, `503 admin_disabled`).
 
+### Orders (EC2 server only)
+Cash-on-delivery orders for the zhimart.in blazer (product ids `bz-001`…`bz-012`, one colour each).
+backend/server only; the Cloudflare Worker answers these paths with `404` (unknown path). The server
+computes every amount itself: any price, total or status a client sends is ignored.
+- **Price**: ₹2,000 per blazer, or ₹1,500 per blazer when the order has 5 or more blazers in total
+  (any mix of colours and sizes). `unitPrice` is the same for every line of an order.
+- **Delivery**: free when `address.state` is "Tamil Nadu" (any letter case, spaces around it or extra
+  spaces inside it ignored; "TamilNadu" or "TN" don't count), otherwise ₹40 per order.
+- `subtotal = unitPrice × totalQty`, `total = subtotal + delivery`. All amounts are whole rupees.
+
+#### `POST /api/wedding/orders` (public; CORS for `ALLOWED_ORIGINS` like every endpoint)
+Body (up to 16 KB for this path):
+```json
+{
+  "customer": { "name": "Arun Kumar", "phone": "9876543210", "email": "" },
+  "address": { "line1": "12, 3rd Street", "line2": "", "landmark": "", "city": "Coimbatore", "state": "Tamil Nadu", "pincode": "641015" },
+  "items": [ { "productId": "bz-001", "colour": "Navy", "size": "40", "qty": 2 } ],
+  "note": ""
+}
+```
+Every text is trimmed (control characters become spaces; newlines are kept). Lengths are in
+characters (Unicode scalar values). A missing or `null` optional field is `""`.
+- `customer.name`: the game's name rules (collapse inner whitespace, drop control/invisible characters
+  and `<>`), 1–60 characters.
+- `customer.phone`: the game's phone rules (`+91`, a leading `91` on 12 digits or a leading `0` on 11
+  digits, spaces/dashes/brackets are removed); must end up as 10 digits starting 6–9. Stored as the 10
+  digits. A JSON number is accepted.
+- `customer.email`: optional; at most 100 characters, no spaces, one `@` with text on both sides.
+- `address.line1` 1–200, `address.line2` and `address.landmark` 0–200, `address.city` 1–60,
+  `address.state` 1–40 characters.
+- `address.pincode`: exactly 6 digits, not starting with 0 (a JSON number is accepted).
+- `items`: 1–20 lines; each `productId` matches `^bz-\d{3}$`, `colour` 1–30 and `size` 1–10 characters
+  (a number is accepted for `size`), `qty` a JSON integer 1–10. Total qty ≤ 100.
+- `note`: optional, at most 300 characters.
+
+Answers:
+- Invalid → `400 { "error": "invalid_order", "field": "<path>" }`, the first bad field in the order
+  above: `customer.name`, `customer.phone`, `customer.email`, `address.line1` … `address.pincode`,
+  `items` (missing, not a list, 0 or over 20 lines, or total qty over 100), `items[<i>].productId`,
+  `items[<i>].colour`, `items[<i>].size`, `items[<i>].qty`, `note`. Over 16 KB, bad JSON or not a JSON
+  object → `400 bad_request` (see "Limits").
+- **Double tap**: the same phone with the same item set (same product/colour/size/qty in any line order;
+  identical lines count together) within 2 minutes of an order → `200` with **that** order (same body as
+  below, `status` as it is now). Nothing new is stored. Address and note don't matter for this check.
+- **Rate limit**: at most 20 new orders per network (IPv4 address or IPv6 /64, as for `/start`) in any
+  10 minutes (a sliding window: each order frees its slot 10 minutes after it was placed) → `429 {
+  "error": "rate_limited" }`. Invalid bodies and double taps don't count, and a double tap still gets
+  its `200` at the limit.
+- New order → `201`:
+  ```json
+  {"orderId":"ZM-261211-007","createdAt":"2026-12-11T10:15:00.123Z","unitPrice":1500,"totalQty":5,"subtotal":7500,"delivery":0,"total":7500,"status":"new"}
+  ```
+  `orderId` = `ZM-` + the India (IST) date as `YYMMDD` + `-` + the order's number within that IST day,
+  from `001` (3 digits, then 4 after `999`). `createdAt` is the server clock in UTC (RFC 3339, ms).
+- The server logs one line per new order: order id, masked phone, total qty and total.
+
+`Order` (admin) = `{ orderId, createdAt, updatedAt, status, customer: { name, phone, email }, address: {
+line1, line2, landmark, city, state, pincode }, items: [{ productId, colour, size, qty, unitPrice,
+lineTotal }], note, unitPrice, totalQty, subtotal, delivery, total }`, with the full phone and the
+cleaned values as stored. `status` is `"new"`, `"confirmed"`, `"shipped"`, `"delivered"` or
+`"cancelled"`; `updatedAt` = `createdAt` until the status first changes. `lineTotal = unitPrice × qty`.
+
+#### `GET /api/wedding/admin/orders[?status=<status>]` (admin key)
+→ `200 { "orders": Order[] }`, newest first. `?status=new` (etc.) lists only that status; an empty
+value lists all; an unknown value → `400 bad_request`.
+
+#### `POST /api/wedding/admin/orders/status` (admin key) body `{ "orderId": "ZM-…", "status": "confirmed" }`
+→ `200 { "ok": true, "order": Order }` (as now stored). Any status may follow any other; setting the
+current status again changes nothing (`updatedAt` too). A status that isn't one of the five (exact,
+lowercase) → `400 { "error": "bad_request" }` (checked first); an unknown or missing `orderId` →
+`404 { "error": "not_found" }`.
+
+The usual admin errors apply (`401 unauthorized`, `429 rate_limited`, `503 admin_disabled`). Other
+methods on these paths → `404 bad_request`.
+
+Storage: table `orders` in the game's SQLite file (schema version 3; a version-2 file gets the table
+added in place at startup, nothing else changes), items as JSON. Written and fsynced before the answer,
+so orders survive restarts and are in every backup and `before-reset-*.db` copy; `/admin/reset` deletes
+players only. An older server build refuses to open a version-3 file.
+
 ### Limits
-Request bodies over 8 KB (by `Content-Length`, or counted while reading a body without one) →
-`400 bad_request`. A POST body must be a JSON object (empty = `{}`); bad JSON, another JSON type or
+Request bodies over 8 KB (16 KB for `POST /orders` on the EC2 server) (by `Content-Length`, or counted
+while reading a body without one) → `400 bad_request`. A POST body must be a JSON object (empty = `{}`); bad JSON, another JSON type or
 nesting deeper than 128 → `400 bad_request`. Unknown paths/methods → `404 bad_request`.
 
 ## Puzzle rules (backend/game crate)

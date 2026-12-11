@@ -16,6 +16,7 @@ use crate::app::AppState;
 use crate::config::ServerConfig;
 use crate::game::{admin_check, error_body, Method, Push, Req, MAX_BODY_BYTES};
 use crate::live;
+use crate::orders::ORDER_MAX_BODY_BYTES;
 use crate::util::{self, now_ms};
 
 /// An over-limit body is still read (and dropped) up to this size, so the client gets the 400.
@@ -100,8 +101,9 @@ async fn dispatch(app: &Arc<AppState>, peer: SocketAddr, req: Request, origin: O
     {
         return preflight();
     }
+    let max_body = body_limit(&path);
     let declared = req.headers().get(header::CONTENT_LENGTH).and_then(|v| v.to_str().ok()).and_then(|v| v.trim().parse::<u64>().ok());
-    if declared.is_some_and(|n| n > MAX_BODY_BYTES as u64) {
+    if declared.is_some_and(|n| n > max_body as u64) {
         return error(400, "bad_request");
     }
     if method == HttpMethod::GET && path == "/live" {
@@ -127,7 +129,7 @@ async fn dispatch(app: &Arc<AppState>, peer: SocketAddr, req: Request, origin: O
     };
 
     let body = if method == Method::Post {
-        let Some(text) = read_body(req.into_body()).await else {
+        let Some(text) = read_body(req.into_body(), max_body).await else {
             return error(400, "bad_request");
         };
         // An empty body counts as `{}`; anything that is not a JSON object is a bad request.
@@ -174,11 +176,20 @@ async fn dispatch(app: &Arc<AppState>, peer: SocketAddr, req: Request, origin: O
     }
 }
 
-/// The body as text, or `None` if it is over 8 KB (also without a Content-Length) or not UTF-8.
-/// Past 8 KB nothing more is kept, but the rest is read and dropped (up to 1 MB / 15 s) so the
-/// client can finish sending and read the 400 (as the Workers runtime does); a bigger or slower
-/// body just gets the 400 and the connection closed.
-async fn read_body(mut body: Body) -> Option<String> {
+/// The request body limit for a path (after `/api/wedding`): 16 KB for a shop order, else 8 KB.
+fn body_limit(path: &str) -> usize {
+    if path == "/orders" {
+        ORDER_MAX_BODY_BYTES
+    } else {
+        MAX_BODY_BYTES
+    }
+}
+
+/// The body as text, or `None` if it is over `max` bytes (also without a Content-Length) or not
+/// UTF-8. Past `max` nothing more is kept, but the rest is read and dropped (up to 1 MB / 15 s) so
+/// the client can finish sending and read the 400 (as the Workers runtime does); a bigger or
+/// slower body just gets the 400 and the connection closed.
+async fn read_body(mut body: Body, max: usize) -> Option<String> {
     let mut buf: Vec<u8> = Vec::new();
     let mut seen: usize = 0;
     let read = async {
@@ -190,14 +201,14 @@ async fn read_body(mut body: Body) -> Option<String> {
             if seen > DRAIN_MAX_BYTES {
                 return None;
             }
-            if seen <= MAX_BODY_BYTES {
+            if seen <= max {
                 buf.extend_from_slice(&data);
             }
         }
         Some(())
     };
     tokio::time::timeout(BODY_TIMEOUT, read).await.ok()??;
-    if seen > MAX_BODY_BYTES {
+    if seen > max {
         return None;
     }
     String::from_utf8(buf).ok()
@@ -211,5 +222,27 @@ async fn health(app: &Arc<AppState>) -> Response {
             tracing::error!("health check failed: {e}");
             error(503, "server_error")
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn body_limits_per_path() {
+        assert_eq!(body_limit("/orders"), 16 * 1024);
+        for path in ["/start", "/found", "/admin/orders/status", "/admin/reset", "/orders/x"] {
+            assert_eq!(body_limit(path), 8 * 1024, "{path}");
+        }
+    }
+
+    #[tokio::test]
+    async fn bodies_are_cut_at_the_limit() {
+        let order = 16 * 1024;
+        assert_eq!(read_body(Body::from(vec![b'a'; order]), order).await.map(|s| s.len()), Some(order));
+        assert_eq!(read_body(Body::from(vec![b'a'; order + 1]), order).await, None);
+        assert_eq!(read_body(Body::from(vec![b'a'; MAX_BODY_BYTES + 1]), MAX_BODY_BYTES).await, None);
+        assert_eq!(read_body(Body::from(vec![0xff, 0xfe]), order).await, None, "not UTF-8");
     }
 }

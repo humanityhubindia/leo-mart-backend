@@ -1,6 +1,7 @@
 //! zhi-wedding-server: the wedding word hunt API (backend/API.md) as one standalone process, for a
 //! single machine (AWS EC2 in Mumbai) behind Caddy, with SQLite on local disk. Drop-in for the
-//! Cloudflare Worker in ../src: same paths, bodies, status codes and live board.
+//! Cloudflare Worker in ../src: same paths, bodies, status codes and live board. Also takes the
+//! shop's cash-on-delivery orders (orders.rs; the Worker has no orders).
 //!
 //! Configuration is environment variables only; see config.rs. Logs go to stdout (journald or
 //! `docker logs`), one line per start, finish, give-up and admin action; phones are masked and the
@@ -15,6 +16,7 @@ mod db;
 mod game;
 mod http;
 mod live;
+mod orders;
 mod store;
 mod util;
 
@@ -73,6 +75,7 @@ async fn run(cfg: ServerConfig) -> Result<(), String> {
     let mut game = Game::open(cfg.game.clone(), &cfg.db_path)?;
     let (all, players, finished) = game.stats()?;
     log_startup(&cfg, game.mode(), all, players, finished);
+    tracing::info!("shop orders stored: {}", game.order_count()?);
 
     let listener = TcpListener::bind(cfg.bind).await.map_err(|e| format!("cannot listen on {}: {e}", cfg.bind))?;
     tracing::info!("listening on http://{}", cfg.bind);

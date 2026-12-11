@@ -11,20 +11,62 @@
 //! - `ranking` (view): real, finished, not disqualified, in prize order, with India times.
 //! - `control`: one row, the organisers' game mode (`auto` | `open` | `closed`) and when it was
 //!   last set (`changed_at`, ms; NULL = never).
+//! - `orders` (schema v3): shop orders, one row each (see orders.rs). The game's reset never
+//!   touches them: `sqlite3 wedding.db "select order_id, status, name, phone, total from orders"`.
 //!
 //! Times are ms since 1970 (server clock). JSON columns: `puzzle` (grid, words and the secret
-//! placements), `found` (`[{word,start,end}]`) and `found_at` (ms per accepted word).
+//! placements), `found` (`[{word,start,end}]`), `found_at` (ms per accepted word) and the orders'
+//! `items`.
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::{params, Connection, OptionalExtension, Transaction, TransactionBehavior};
 
 use crate::config::Mode;
+use crate::orders::{Address, Customer, Order, Status};
 use crate::store::{FoundWord, Player};
-use crate::util::iso;
+use crate::util::{iso, Iso};
 
-const SCHEMA_VERSION: i64 = 2;
+/// 2: players, test_players, control, ranking. 3: + orders (added in place to a v2 file).
+const SCHEMA_VERSION: i64 = 3;
+
+/// Shop orders (schema v3). Amounts in rupees, computed by the server.
+const ORDERS_TABLE: &str = "
+CREATE TABLE IF NOT EXISTS orders (
+  id          INTEGER PRIMARY KEY,              -- in the order they were placed
+  order_id    TEXT    NOT NULL UNIQUE,          -- ZM-261211-007
+  ist_day     TEXT    NOT NULL,                 -- 261211: India date it was placed (YYMMDD)
+  day_seq     INTEGER NOT NULL,                 -- 7: number within that India day, from 1
+  created_at  INTEGER NOT NULL,                 -- ms since 1970, server clock
+  updated_at  INTEGER NOT NULL,                 -- ms; the last status change
+  status      TEXT    NOT NULL DEFAULT 'new'
+              CHECK (status IN ('new', 'confirmed', 'shipped', 'delivered', 'cancelled')),
+  name        TEXT    NOT NULL,
+  phone       TEXT    NOT NULL,                 -- 10 digits
+  email       TEXT    NOT NULL,                 -- '' = none
+  line1       TEXT    NOT NULL,
+  line2       TEXT    NOT NULL,
+  landmark    TEXT    NOT NULL,
+  city        TEXT    NOT NULL,
+  state       TEXT    NOT NULL,
+  pincode     TEXT    NOT NULL,
+  items       TEXT    NOT NULL,                 -- JSON: [{productId,colour,size,qty,unitPrice,lineTotal}]
+  items_key   TEXT    NOT NULL,                 -- the item set, for the double-tap check
+  note        TEXT    NOT NULL,
+  unit_price  INTEGER NOT NULL,                 -- per blazer: 2000, or 1500 for 5 or more
+  total_qty   INTEGER NOT NULL,
+  subtotal    INTEGER NOT NULL,
+  delivery    INTEGER NOT NULL,                 -- 0 in Tamil Nadu, else 40
+  total       INTEGER NOT NULL,                 -- to collect on delivery
+  UNIQUE (ist_day, day_seq)
+);
+CREATE INDEX IF NOT EXISTS orders_by_phone ON orders (phone, created_at);
+CREATE INDEX IF NOT EXISTS orders_by_time ON orders (created_at);
+";
+
+const ORDER_COLUMNS: &str = "order_id, created_at, updated_at, status, name, phone, email, line1, line2, landmark,
+    city, state, pincode, items, note, unit_price, total_qty, subtotal, delivery, total";
 
 const COLUMNS: &str = "
     phone        TEXT    PRIMARY KEY NOT NULL,  -- 10 digits, e.g. 9876543210
@@ -112,9 +154,14 @@ impl Db {
              INSERT OR IGNORE INTO control (id, mode, changed_at) VALUES (1, 'auto', NULL);
              DROP VIEW IF EXISTS ranking;
              {RANKING_VIEW};
+             {ORDERS_TABLE}
              PRAGMA user_version = {SCHEMA_VERSION};"
         ))?;
-        tx.commit()
+        tx.commit()?;
+        if version > 0 && version < SCHEMA_VERSION {
+            tracing::info!("database schema upgraded from version {version} to {SCHEMA_VERSION} (shop orders table added)");
+        }
+        Ok(())
     }
 
     /// Every stored player (real and test). Rows that cannot be read are reported, not loaded.
@@ -288,12 +335,153 @@ impl Db {
             .and_then(|v| if v == Some(1) { Ok(()) } else { Err("SELECT 1 returned nothing".into()) })
     }
 
+    /// Stores a new order, numbered within its India day: `make` gets the next number for `day`
+    /// and builds the order. Numbering and insert are one transaction.
+    pub fn insert_order(&self, day: &str, items_key: &str, make: impl FnOnce(u32) -> Order) -> Result<Order, String> {
+        let tx = Transaction::new_unchecked(&self.conn, TransactionBehavior::Immediate).map_err(|e| e.to_string())?;
+        let seq: u32 = tx
+            .query_row("SELECT COALESCE(MAX(day_seq), 0) + 1 FROM orders WHERE ist_day = ?1", [day], |r| r.get(0))
+            .map_err(|e| e.to_string())?;
+        let o = make(seq);
+        let items = serde_json::to_string(&o.items).map_err(|e| e.to_string())?;
+        let (c, a) = (&o.customer, &o.address);
+        tx.execute(
+            "INSERT INTO orders (order_id, ist_day, day_seq, created_at, updated_at, status, name, phone, email,
+                                 line1, line2, landmark, city, state, pincode, items, items_key, note,
+                                 unit_price, total_qty, subtotal, delivery, total)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20,
+                     ?21, ?22, ?23)",
+            params![
+                o.order_id,
+                day,
+                seq,
+                o.created_at.0 as i64,
+                o.updated_at.0 as i64,
+                o.status.as_str(),
+                c.name,
+                c.phone,
+                c.email,
+                a.line1,
+                a.line2,
+                a.landmark,
+                a.city,
+                a.state,
+                a.pincode,
+                items,
+                items_key,
+                o.note,
+                o.unit_price,
+                o.total_qty,
+                o.subtotal,
+                o.delivery,
+                o.total,
+            ],
+        )
+        .map_err(|e| e.to_string())?;
+        tx.commit().map_err(|e| e.to_string())?;
+        Ok(o)
+    }
+
+    /// Orders from a `SELECT {ORDER_COLUMNS}`. Rows that cannot be read are reported, not returned.
+    fn query_orders(&self, sql: &str, params: impl rusqlite::Params) -> Result<Vec<Order>, String> {
+        let mut stmt = self.conn.prepare_cached(sql).map_err(|e| e.to_string())?;
+        let rows = stmt.query_map(params, read_order).map_err(|e| e.to_string())?;
+        let mut orders = Vec::new();
+        for row in rows {
+            match row.map_err(|e| e.to_string())? {
+                Ok(o) => orders.push(o),
+                Err(e) => tracing::error!("skipped unreadable record {e}"),
+            }
+        }
+        Ok(orders)
+    }
+
+    /// Every order (or only those with `status`), newest first.
+    pub fn list_orders(&self, status: Option<Status>) -> Result<Vec<Order>, String> {
+        let sql = format!("SELECT {ORDER_COLUMNS} FROM orders WHERE ?1 IS NULL OR status = ?1 ORDER BY created_at DESC, id DESC");
+        self.query_orders(&sql, [status.map(Status::as_str)])
+    }
+
+    /// The newest order for this phone and item set placed at or after `since` (ms), if any.
+    pub fn find_repeat_order(&self, phone: &str, items_key: &str, since: u64) -> Result<Option<Order>, String> {
+        let sql = format!(
+            "SELECT {ORDER_COLUMNS} FROM orders
+             WHERE phone = ?1 AND items_key = ?2 AND created_at >= ?3 ORDER BY id DESC LIMIT 1"
+        );
+        Ok(self.query_orders(&sql, params![phone, items_key, since as i64])?.pop())
+    }
+
+    pub fn get_order(&self, order_id: &str) -> Result<Option<Order>, String> {
+        Ok(self.query_orders(&format!("SELECT {ORDER_COLUMNS} FROM orders WHERE order_id = ?1"), [order_id])?.pop())
+    }
+
+    /// Sets an order's status (and `updated_at`, if it changed). `None` if there is no such order;
+    /// else the old status and the order as stored now.
+    pub fn set_order_status(&self, order_id: &str, status: Status, now: u64) -> Result<Option<(Status, Order)>, String> {
+        let Some(before) = self.get_order(order_id)? else {
+            return Ok(None);
+        };
+        if before.status != status {
+            self.conn
+                .execute(
+                    "UPDATE orders SET status = ?2, updated_at = ?3 WHERE order_id = ?1",
+                    params![order_id, status.as_str(), now as i64],
+                )
+                .map_err(|e| e.to_string())?;
+        }
+        let after = self.get_order(order_id)?.ok_or_else(|| format!("order {order_id} disappeared"))?;
+        Ok(Some((before.status, after)))
+    }
+
+    pub fn order_count(&self) -> Result<usize, String> {
+        let n: i64 = self.conn.query_row("SELECT count(*) FROM orders", [], |r| r.get(0)).map_err(|e| e.to_string())?;
+        Ok(usize::try_from(n).unwrap_or(0))
+    }
+
     /// Moves everything from the WAL into the main file and empties the WAL (at shutdown).
     pub fn checkpoint(&self) -> Result<(i64, i64, i64), String> {
         self.conn
             .query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
             .map_err(|e| e.to_string())
     }
+}
+
+/// One `orders` row ([`ORDER_COLUMNS`]); the inner `Err` is a row that cannot be read.
+fn read_order(r: &rusqlite::Row) -> rusqlite::Result<Result<Order, String>> {
+    let order_id: String = r.get("order_id")?;
+    let (created, updated): (i64, i64) = (r.get("created_at")?, r.get("updated_at")?);
+    let status: String = r.get("status")?;
+    let items: String = r.get("items")?;
+    let customer = Customer { name: r.get("name")?, phone: r.get("phone")?, email: r.get("email")? };
+    let address = Address {
+        line1: r.get("line1")?,
+        line2: r.get("line2")?,
+        landmark: r.get("landmark")?,
+        city: r.get("city")?,
+        state: r.get("state")?,
+        pincode: r.get("pincode")?,
+    };
+    let note: String = r.get("note")?;
+    let [unit_price, total_qty, subtotal, delivery, total]: [u32; 5] =
+        [r.get("unit_price")?, r.get("total_qty")?, r.get("subtotal")?, r.get("delivery")?, r.get("total")?];
+    let parsed = (|| -> Result<Order, String> {
+        Ok(Order {
+            order_id: order_id.clone(),
+            created_at: Iso(ms(created)?),
+            updated_at: Iso(ms(updated)?),
+            status: Status::parse(&status).ok_or_else(|| format!("status {status:?}"))?,
+            customer,
+            address,
+            items: serde_json::from_str(&items).map_err(|e| format!("items: {e}"))?,
+            note,
+            unit_price,
+            total_qty,
+            subtotal,
+            delivery,
+            total,
+        })
+    })();
+    Ok(parsed.map_err(|e| format!("orders {order_id}: {e}")))
 }
 
 fn ms(v: i64) -> Result<u64, String> {

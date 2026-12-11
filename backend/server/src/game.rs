@@ -14,6 +14,7 @@ use serde_json::{json, Value};
 
 use crate::config::{GameConfig, Mode, Phase};
 use crate::db::Db;
+use crate::orders::{self, Orders};
 use crate::store::{self, FoundWord, Player, Store};
 use crate::util::{self, ct_eq, iso, log_phone, Iso};
 
@@ -91,6 +92,22 @@ pub fn admin_check(admin_key: Option<&str>, given: Option<&str>, client: &str, f
     Admin::Wrong
 }
 
+/// The refusal for an admin path when the key is not valid: (status, error code, log line).
+/// `None` = go ahead.
+pub fn admin_refusal(admin: Admin, admin_path: &str, who: &str) -> Option<(u16, &'static str, Option<String>)> {
+    match admin {
+        Admin::Valid => None,
+        Admin::Off => Some((503, "admin_disabled", None)),
+        Admin::Blocked => {
+            Some((429, "rate_limited", Some(format!("admin {admin_path} refused: too many wrong keys from {who}"))))
+        }
+        Admin::Absent | Admin::Wrong => {
+            let why = if admin == Admin::Absent { "no key" } else { "wrong key" };
+            Some((401, "unauthorized", Some(format!("admin {admin_path} refused: {why} from {who}"))))
+        }
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Method {
     Get,
@@ -134,7 +151,7 @@ pub struct Answer {
 }
 
 impl Answer {
-    fn plain(status: u16, body: String) -> Answer {
+    pub(crate) fn plain(status: u16, body: String) -> Answer {
         Answer { status, body, push: Push::None, mode: None, reset: false }
     }
 }
@@ -233,14 +250,22 @@ pub struct Game {
     starts: Limiter,
     /// The organisers' game mode (stored in SQLite).
     mode: Mode,
+    /// Shop orders (same database; untouched by the game's reset).
+    orders: Orders,
 }
 
 impl Game {
     /// Opens the database and loads every player and the mode.
     pub fn open(cfg: GameConfig, path: &Path) -> Result<Game, String> {
         let db = Db::open(path)?;
-        let mut game =
-            Game { cfg, db, store: None, starts: Limiter::new(STARTS_PER_WINDOW, START_WINDOW_MS), mode: Mode::Auto };
+        let mut game = Game {
+            cfg,
+            db,
+            store: None,
+            starts: Limiter::new(STARTS_PER_WINDOW, START_WINDOW_MS),
+            mode: Mode::Auto,
+            orders: Orders::default(),
+        };
         game.reload()?;
         Ok(game)
     }
@@ -289,8 +314,17 @@ impl Game {
         self.db.checkpoint()
     }
 
+    /// Stored shop orders.
+    pub fn order_count(&self) -> Result<usize, String> {
+        self.db.order_count()
+    }
+
     /// Decides one request, stores the change, and answers.
     pub fn handle(&mut self, req: &Req, now: u64) -> Answer {
+        // Shop orders do not need the players in memory.
+        if orders::owns(req.path) {
+            return self.orders.handle(&self.db, req, now);
+        }
         let server_error = || Answer::plain(500, error_body("server_error"));
         if let Err(e) = self.store() {
             tracing::error!("cannot load the players from SQLite: {e}");
@@ -449,16 +483,12 @@ struct AdminPlayers<'a> {
 fn route(store: &mut Store, starts: &mut Limiter, ctx: &Ctx) -> Flow {
     let (method, path) = (ctx.req.method, ctx.req.path);
     if let Some(admin_path) = path.strip_prefix("/admin/") {
-        match ctx.req.admin {
-            Admin::Off => return Ok(err(503, "admin_disabled")),
-            Admin::Blocked => {
-                return Ok(err(429, "rate_limited").logged(format!("admin {admin_path} refused: too many wrong keys from {}", ctx.who())))
-            }
-            Admin::Absent | Admin::Wrong => {
-                let why = if ctx.req.admin == Admin::Absent { "no key" } else { "wrong key" };
-                return Ok(err(401, "unauthorized").logged(format!("admin {admin_path} refused: {why} from {}", ctx.who())));
-            }
-            Admin::Valid => {}
+        if let Some((status, code, log)) = admin_refusal(ctx.req.admin, admin_path, ctx.who()) {
+            let refused = err(status, code);
+            return Ok(match log {
+                Some(line) => refused.logged(line),
+                None => refused,
+            });
         }
         return match (method, admin_path) {
             (Method::Get, "players") => {
